@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PhotoNetwork.Data;
 using PhotoNetwork.Data.Entities;
@@ -39,7 +40,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<IFileStorage>(
     new LocalFileStorage(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads")));
 
-builder.Services.AddControllersWithViews();
+// Всяка POST заявка се проверява за anti-forgery token (защита от CSRF).
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 var app = builder.Build();
 
