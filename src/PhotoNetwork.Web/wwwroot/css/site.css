@@ -1,5 +1,37 @@
+/*
+  Стилове на PhotoNetwork.
+  Идея: тъмна стаичка за проявяване. Тъмен фон, кехлибарена светлина
+  и лента с кадри като фотографски контактен лист.
+  Всички цветове са в променливите по-долу - за друг вид се сменят само те.
+*/
+
+:root,
+[data-bs-theme="dark"] {
+  --room: #26292d;          /* фон на страницата */
+  --panel: #31353a;         /* форми и карти */
+  --film: #17191b;          /* лентата на филма */
+  --text: #ece8e1;          /* основен текст */
+  --text-soft: #a9a59d;     /* втори текст */
+  --line: #42474d;          /* тънки линии */
+  --amber: #e8a33d;         /* светлината в тъмната стаичка */
+  --amber-dark: #c98a2a;
+
+  --heading-font: "Unbounded", "Segoe UI", system-ui, sans-serif;
+
+  --bs-body-bg: var(--room);
+  --bs-body-color: var(--text);
+  --bs-secondary-color: var(--text-soft);
+  --bs-border-color: var(--line);
+  --bs-link-color: var(--amber);
+  --bs-link-color-rgb: 232, 163, 61;
+  --bs-link-hover-color: var(--amber-dark);
+  --bs-link-hover-color-rgb: 201, 138, 42;
+}
+
 html {
-  font-size: 14px;
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,24 +40,255 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
   margin-bottom: 60px;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+h1, h2, h3, .h3 {
+  font-family: var(--heading-font);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* ---------- Горно меню ---------- */
+
+.site-nav {
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--heading-font);
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+/* Знак на блендата: кехлибарен кръг с точка. */
+.brand-mark {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 3px solid var(--amber);
+  position: relative;
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.site-nav .nav-link,
+.site-nav .navbar-text {
+  color: var(--text-soft);
+}
+
+.site-nav .nav-link:hover,
+.site-nav .nav-link:focus {
+  color: var(--amber);
+}
+
+/* ---------- Бутони и форми ---------- */
+
+.btn {
+  border-radius: 3px;
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--film);
+  --bs-btn-bg: var(--amber);
+  --bs-btn-border-color: var(--amber);
+  --bs-btn-hover-color: var(--film);
+  --bs-btn-hover-bg: var(--amber-dark);
+  --bs-btn-hover-border-color: var(--amber-dark);
+  --bs-btn-active-color: var(--film);
+  --bs-btn-active-bg: var(--amber-dark);
+  --bs-btn-active-border-color: var(--amber-dark);
+  --bs-btn-disabled-color: var(--film);
+  --bs-btn-disabled-bg: var(--amber);
+  --bs-btn-disabled-border-color: var(--amber);
+}
+
+.btn-outline-light {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--text-soft);
+  --bs-btn-hover-color: var(--film);
+  --bs-btn-hover-bg: var(--text);
+  --bs-btn-hover-border-color: var(--text);
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 0.2rem rgba(232, 163, 61, 0.3);
+}
+
+.form-control,
+.form-select {
+  background-color: var(--room);
+  border-color: #575d64;
+  border-radius: 3px;
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form-check-input:checked {
+  background-color: var(--amber);
+  border-color: var(--amber);
+}
+
+.text-danger {
+  color: #ff8a7a !important;
+}
+
+/* Панел за формите. */
+.paper {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2rem;
+}
+
+/* ---------- Начална страница ---------- */
+
+.hero {
+  padding: 3rem 0 2rem;
+}
+
+@media (min-width: 992px) {
+  .hero {
+    padding: 4.5rem 0 3rem;
+  }
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  max-width: 16ch;
+  margin-bottom: 1.1rem;
+}
+
+.hero-lead {
+  max-width: 34rem;
+  color: var(--text-soft);
+  font-size: 1.15rem;
+  margin-bottom: 1.75rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/*
+  Лента с кадри като контактен лист.
+  Дупките отгоре и отдолу са направени с повтарящ се градиент.
+  Цветните кадри са временни - после тук ще са последните качени снимки.
+*/
+.film {
+  --holes: repeating-linear-gradient(90deg,
+      transparent 0 14px, #5a5e63 14px 26px, transparent 26px 40px);
+
+  background: var(--film);
+  padding: 1.6rem 1rem;
+  margin: 1rem 0 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.film::before,
+.film::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: var(--holes);
+}
+
+.film::before {
+  top: 0.55rem;
+}
+
+.film::after {
+  bottom: 0.55rem;
+}
+
+.frames {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(12rem, 1fr);
+  gap: 0.9rem;
+}
+
+.frame {
+  margin: 0;
+}
+
+.frame > span {
+  display: block;
+  aspect-ratio: 3 / 2;
+}
+
+/* Номерата под кадрите са като надписите по ръба на истински филм. */
+.frame figcaption {
+  font-size: 0.75rem;
+  color: var(--amber);
+  margin-top: 0.35rem;
+}
+
+.frame-1 > span { background: linear-gradient(180deg, #f2c48d, #d9826b 50%, #4b4a67); }
+.frame-2 > span { background: linear-gradient(160deg, #9fc3d4, #3f7391 60%, #1e3a52); }
+.frame-3 > span { background: linear-gradient(135deg, #cfd6b4, #7d9162 55%, #2f4a37); }
+.frame-4 > span { background: linear-gradient(200deg, #e9e4da, #8d8a84 55%, #2b2b2b); }
+.frame-5 > span { background: linear-gradient(170deg, #f6d7a8, #b36a4c 60%, #3a2430); }
+
+.about {
+  display: grid;
+  gap: 1.75rem;
+  padding-bottom: 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .about {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.about h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+.about p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* ---------- Долна част ---------- */
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+  border-top: 1px solid var(--line);
+  color: var(--text-soft);
 }

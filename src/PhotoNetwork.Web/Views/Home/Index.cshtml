@@ -1,8 +1,44 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Начало";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero">
+    <h1>Покажи как виждаш света.</h1>
+    <p class="hero-lead">
+        Социална мрежа за фотографи. Качвай снимки, следвай други автори и получавай мнения за кадрите си.
+    </p>
+
+    @if (!isSignedIn)
+    {
+        <div class="hero-actions">
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Създай профил</a>
+            <a class="btn btn-outline-light" asp-controller="Account" asp-action="Login">Вход</a>
+        </div>
+    }
+</section>
+
+<div class="film" aria-hidden="true">
+    <div class="frames">
+        <figure class="frame frame-1"><span></span><figcaption>12</figcaption></figure>
+        <figure class="frame frame-2"><span></span><figcaption>12A</figcaption></figure>
+        <figure class="frame frame-3"><span></span><figcaption>13</figcaption></figure>
+        <figure class="frame frame-4"><span></span><figcaption>13A</figcaption></figure>
+        <figure class="frame frame-5"><span></span><figcaption>14</figcaption></figure>
+    </div>
 </div>
+
+<section class="about">
+    <div>
+        <h2>Показвай</h2>
+        <p>Качи снимките си с описание и жанр. Реши кой да ги вижда.</p>
+    </div>
+    <div>
+        <h2>Следвай</h2>
+        <p>Намери фотографи, които харесваш, и виж новите им работи.</p>
+    </div>
+    <div>
+        <h2>Говори</h2>
+        <p>Коментирай, реагирай и пиши лични съобщения.</p>
+    </div>
+</section>
