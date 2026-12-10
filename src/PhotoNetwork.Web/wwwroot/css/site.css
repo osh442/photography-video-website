@@ -292,3 +292,55 @@ h1, h2, h3, .h3 {
   border-top: 1px solid var(--line);
   color: var(--text-soft);
 }
+
+/* ---------- Профил ---------- */
+
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 2.5rem 0 1.5rem;
+}
+
+.profile-name {
+  flex: 1 1 14rem;
+}
+
+.profile-name h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin-bottom: 0.25rem;
+}
+
+.profile-name p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* Кръг с първата буква от името. По-късно тук ще е снимката на профила. */
+.avatar {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 3px solid var(--amber);
+  color: var(--amber);
+  font-family: var(--heading-font);
+  font-size: 2rem;
+}
+
+/* pre-line запазва новите редове, които потребителят е въвел. */
+.profile-bio {
+  max-width: 40rem;
+  white-space: pre-line;
+}
+
+.empty-state {
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-soft);
+}

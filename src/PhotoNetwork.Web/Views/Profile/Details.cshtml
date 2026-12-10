@@ -1,0 +1,34 @@
+@using System.Globalization
+@model ProfileViewModel
+@{
+    ViewData["Title"] = Model.DisplayName;
+    var memberSince = Model.MemberSince.ToString("MMMM yyyy", new CultureInfo("bg-BG"));
+}
+
+<section class="profile-head">
+    <div class="avatar" aria-hidden="true">@Model.DisplayName.Substring(0, 1).ToUpper()</div>
+
+    <div class="profile-name">
+        <h1>@Model.DisplayName</h1>
+        <p>Член от @memberSince · @Model.PhotoCount снимки</p>
+    </div>
+
+    @if (Model.IsOwner)
+    {
+        <a class="btn btn-outline-light" asp-action="Edit">Редактирай профила</a>
+    }
+</section>
+
+@if (!string.IsNullOrEmpty(Model.Bio))
+{
+    <p class="profile-bio">@Model.Bio</p>
+}
+else if (Model.IsOwner)
+{
+    <p class="profile-bio text-secondary">Добави няколко думи за себе си, за да те опознаят другите.</p>
+}
+
+<h2 class="h5 mt-5 mb-3">Снимки</h2>
+<div class="empty-state">
+    Все още няма качени снимки.
+</div>

@@ -2,7 +2,7 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <li class="nav-item">
-            <span class="navbar-text me-2">@User.Identity.Name</span>
+            <a class="nav-link" asp-controller="Profile" asp-action="Details" asp-route-id="">Моят профил</a>
         </li>
         <li class="nav-item">
             <form asp-controller="Account" asp-action="Logout" method="post">

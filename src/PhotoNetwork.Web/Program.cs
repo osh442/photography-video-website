@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using PhotoNetwork.Data;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Data.Seeding;
+using PhotoNetwork.Services.Profiles;
 using PhotoNetwork.Services.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,6 +40,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 // Снимките се пазят извън wwwroot, за да не се достъпват директно по URL.
 builder.Services.AddSingleton<IFileStorage>(
     new LocalFileStorage(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads")));
+
+// Услугите с бизнес логиката. Scoped - по една на заявка, като DbContext.
+builder.Services.AddScoped<IProfileService, ProfileService>();
 
 // Всяка POST заявка се проверява за anti-forgery token (защита от CSRF).
 builder.Services.AddControllersWithViews(options =>
