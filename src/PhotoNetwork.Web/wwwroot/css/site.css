@@ -344,3 +344,8 @@ h1, h2, h3, .h3 {
   text-align: center;
   color: var(--text-soft);
 }
+
+/* Бутонът "Изход" в менюто да изглежда като обикновена връзка. */
+.site-nav .btn-link {
+  font-weight: inherit;
+}

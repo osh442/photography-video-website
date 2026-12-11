@@ -1,0 +1,56 @@
+@using PhotoNetwork.Data.Enums
+@model UploadPhotoViewModel
+@{
+    ViewData["Title"] = "Качи снимка";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 paper">
+        <h1 class="h3 mb-3">Качи снимка</h1>
+
+        <form asp-action="Upload" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label for="file" class="form-label">Снимка</label>
+                <input type="file" id="file" name="file" class="form-control" accept=".jpg,.jpeg,.png" required />
+                <div class="form-text">JPG или PNG, до 10 MB.</div>
+                @if (ViewData.ModelState["file"]?.Errors.FirstOrDefault() is { } fileError)
+                {
+                    <span class="text-danger">@fileError.ErrorMessage</span>
+                }
+            </div>
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"
+                          placeholder="Къде и как е снимана, какво искаш да покажеш"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <label asp-for="GenreId" class="form-label"></label>
+                    <select asp-for="GenreId" asp-items="ViewBag.Genres" class="form-select">
+                        <option value="">Без жанр</option>
+                    </select>
+                    <span asp-validation-for="GenreId" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Visibility" class="form-label"></label>
+                    <select asp-for="Visibility" asp-items="Html.GetEnumSelectList<Visibility>()" class="form-select"></select>
+                    <span asp-validation-for="Visibility" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Качи снимката</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

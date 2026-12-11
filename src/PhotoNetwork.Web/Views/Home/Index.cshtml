@@ -16,6 +16,13 @@
             <a class="btn btn-outline-light" asp-controller="Account" asp-action="Login">Вход</a>
         </div>
     }
+    else
+    {
+        <div class="hero-actions">
+            <a class="btn btn-primary" asp-controller="Photos" asp-action="Upload">Качи снимка</a>
+            <a class="btn btn-outline-light" asp-controller="Profile" asp-action="Details">Моят профил</a>
+        </div>
+    }
 </section>
 
 <div class="film" aria-hidden="true">
