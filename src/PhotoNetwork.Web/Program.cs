@@ -72,6 +72,16 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Основни защитни заглавки за всеки отговор:
+// браузърът не гадае типа на файла и сайтът не може да се вгради в чужда страница.
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    await next();
+});
 app.UseRouting();
 
 app.UseAuthentication();

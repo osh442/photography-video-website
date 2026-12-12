@@ -1,3 +1,5 @@
+using PhotoNetwork.Models.ViewModels.Photos;
+
 namespace PhotoNetwork.Models.ViewModels.Profiles;
 
 public class ProfileViewModel
@@ -10,7 +12,8 @@ public class ProfileViewModel
 
     public DateTime MemberSince { get; set; }
 
-    public int PhotoCount { get; set; }
+    // Снимките, които гледащият има право да види. Попълват се от IPhotoService.
+    public IReadOnlyList<PhotoCardViewModel> Photos { get; set; } = new List<PhotoCardViewModel>();
 
     // Дали гледащият е собственикът. Показва бутона "Редактирай".
     public bool IsOwner { get; set; }

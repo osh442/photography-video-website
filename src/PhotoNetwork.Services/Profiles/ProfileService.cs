@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PhotoNetwork.Data;
 using PhotoNetwork.Data.Entities;
-using PhotoNetwork.Data.Enums;
 using PhotoNetwork.Models.ViewModels.Profiles;
 
 namespace PhotoNetwork.Services.Profiles;
@@ -24,8 +23,7 @@ public class ProfileService : IProfileService
                 UserId = p.UserId,
                 DisplayName = p.DisplayName,
                 Bio = p.Bio,
-                MemberSince = p.User.CreatedOn,
-                PhotoCount = p.User.Photos.Count(photo => photo.Visibility == Visibility.Public && !photo.IsHidden)
+                MemberSince = p.User.CreatedOn
             })
             .FirstOrDefaultAsync();
     }

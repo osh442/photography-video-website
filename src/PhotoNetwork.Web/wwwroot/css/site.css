@@ -349,3 +349,140 @@ h1, h2, h3, .h3 {
 .site-nav .btn-link {
   font-weight: inherit;
 }
+
+/* Истинска снимка в кадър от лентата. */
+.frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* ---------- Галерия ---------- */
+
+.page-head {
+  padding: 2.5rem 0 1.5rem;
+}
+
+.page-head h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin-bottom: 0.25rem;
+}
+
+.page-head p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* Колони като стена със снимки - всяка снимка пази своите пропорции. */
+.photo-grid {
+  columns: 17rem;
+  column-gap: 1.25rem;
+  padding-bottom: 2rem;
+}
+
+.photo-card {
+  break-inside: avoid;
+  margin: 0 0 1.25rem;
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--film);
+}
+
+.photo-card figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  padding-top: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.photo-title {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.photo-author {
+  color: var(--text-soft);
+  text-decoration: none;
+}
+
+.photo-title:hover,
+.photo-author:hover {
+  color: var(--amber);
+}
+
+.badge-private {
+  font-size: 0.75rem;
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  border-radius: 3px;
+  padding: 0 0.35rem;
+}
+
+/* ---------- Страница на снимка ---------- */
+
+.photo-view {
+  display: grid;
+  gap: 2rem;
+  padding: 2rem 0 3rem;
+}
+
+@media (min-width: 992px) {
+  .photo-view {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+}
+
+/* Снимката стои върху тъмната лента, като на светлинна маса. */
+.photo-stage {
+  background: var(--film);
+  padding: 1rem;
+  display: grid;
+  place-items: center;
+}
+
+.photo-stage img {
+  max-width: 100%;
+  max-height: 78vh;
+  height: auto;
+}
+
+.photo-info h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.photo-meta {
+  color: var(--text-soft);
+}
+
+.photo-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 0;
+  font-size: 0.95rem;
+}
+
+.photo-facts dt {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.photo-facts dd {
+  margin: 0;
+}
+
+.photo-description {
+  white-space: pre-line;
+}

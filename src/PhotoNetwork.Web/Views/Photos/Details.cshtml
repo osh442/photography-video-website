@@ -1,0 +1,45 @@
+@using System.Globalization
+@using PhotoNetwork.Data.Enums
+@model PhotoDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var uploadedOn = Model.UploadedOn.ToString("d MMMM yyyy", new CultureInfo("bg-BG"));
+}
+
+<div class="photo-view">
+    <div class="photo-stage">
+        <img src="@Url.Action("File", new { id = Model.Id })" alt="@Model.Title" />
+    </div>
+
+    <aside class="photo-info">
+        <h1>@Model.Title</h1>
+        <p class="photo-meta">
+            <a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.AuthorId">@Model.AuthorName</a>
+            <br />
+            Качена на @uploadedOn
+        </p>
+
+        <dl class="photo-facts">
+            <dt>Жанр</dt>
+            <dd>@(Model.GenreName ?? "Без жанр")</dd>
+
+            @if (Model.IsOwner)
+            {
+                <dt>Кой я вижда</dt>
+                <dd>
+                    @(Model.Visibility switch
+                    {
+                        Visibility.Private => "Само аз",
+                        Visibility.FollowersOnly => "Само последователите ми",
+                        _ => "Всички"
+                    })
+                </dd>
+            }
+        </dl>
+
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <p class="photo-description">@Model.Description</p>
+        }
+    </aside>
+</div>

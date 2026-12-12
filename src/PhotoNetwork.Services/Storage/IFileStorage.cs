@@ -7,5 +7,8 @@ public interface IFileStorage
     // Записва файла и връща относителния път, който се пази в базата.
     Task<string> SaveAsync(Stream content, string extension, string folder);
 
+    // Отваря файла за четене. Връща null, ако файлът го няма.
+    Stream? OpenRead(string relativePath);
+
     void Delete(string relativePath);
 }

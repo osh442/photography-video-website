@@ -1,0 +1,17 @@
+@using PhotoNetwork.Data.Enums
+@model PhotoCardViewModel
+
+@* Една снимка в мрежата. Използва се в галерията и в профила. *@
+<figure class="photo-card">
+    <a asp-controller="Photos" asp-action="Details" asp-route-id="@Model.Id">
+        <img src="@Url.Action("File", "Photos", new { id = Model.Id })" alt="@Model.Title" loading="lazy" />
+    </a>
+    <figcaption>
+        <a class="photo-title" asp-controller="Photos" asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a>
+        <a class="photo-author" asp-controller="Profile" asp-action="Details" asp-route-id="@Model.AuthorId">@Model.AuthorName</a>
+        @if (Model.Visibility != Visibility.Public)
+        {
+            <span class="badge-private">@(Model.Visibility == Visibility.Private ? "Само аз" : "Само последователи")</span>
+        }
+    </figcaption>
+</figure>

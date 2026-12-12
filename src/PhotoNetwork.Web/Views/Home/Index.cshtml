@@ -1,6 +1,11 @@
-﻿@{
+﻿@model IReadOnlyList<PhotoCardViewModel>
+@{
     ViewData["Title"] = "Начало";
     var isSignedIn = User.Identity?.IsAuthenticated == true;
+}
+@functions {
+    // Номерата по ръба на филма.
+    private static readonly string[] FrameNumbers = { "12", "12A", "13", "13A", "14" };
 }
 
 <section class="hero">
@@ -25,13 +30,25 @@
     }
 </section>
 
-<div class="film" aria-hidden="true">
+@* Лентата има 5 кадъра. Първите са последните снимки, а празните места се пълнят с цвят. *@
+<div class="film">
     <div class="frames">
-        <figure class="frame frame-1"><span></span><figcaption>12</figcaption></figure>
-        <figure class="frame frame-2"><span></span><figcaption>12A</figcaption></figure>
-        <figure class="frame frame-3"><span></span><figcaption>13</figcaption></figure>
-        <figure class="frame frame-4"><span></span><figcaption>13A</figcaption></figure>
-        <figure class="frame frame-5"><span></span><figcaption>14</figcaption></figure>
+        @for (var i = 0; i < FrameNumbers.Length; i++)
+        {
+            <figure class="frame frame-@(i + 1)">
+                @if (i < Model.Count)
+                {
+                    <a asp-controller="Photos" asp-action="Details" asp-route-id="@Model[i].Id">
+                        <img src="@Url.Action("File", "Photos", new { id = Model[i].Id })" alt="@Model[i].Title" />
+                    </a>
+                }
+                else
+                {
+                    <span aria-hidden="true"></span>
+                }
+                <figcaption aria-hidden="true">@FrameNumbers[i]</figcaption>
+            </figure>
+        }
     </div>
 </div>
 

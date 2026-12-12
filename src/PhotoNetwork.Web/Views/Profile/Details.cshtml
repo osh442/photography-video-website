@@ -10,7 +10,7 @@
 
     <div class="profile-name">
         <h1>@Model.DisplayName</h1>
-        <p>Член от @memberSince · @Model.PhotoCount снимки</p>
+        <p>Член от @memberSince · @Model.Photos.Count снимки</p>
     </div>
 
     @if (Model.IsOwner)
@@ -29,6 +29,22 @@ else if (Model.IsOwner)
 }
 
 <h2 class="h5 mt-5 mb-3">Снимки</h2>
-<div class="empty-state">
-    Все още няма качени снимки.
-</div>
+@if (Model.Photos.Count == 0)
+{
+    <div class="empty-state">
+        Все още няма качени снимки.
+        @if (Model.IsOwner)
+        {
+            <a asp-controller="Photos" asp-action="Upload">Качи първата.</a>
+        }
+    </div>
+}
+else
+{
+    <div class="photo-grid">
+        @foreach (var photo in Model.Photos)
+        {
+            <partial name="/Views/Photos/_PhotoCard.cshtml" model="photo" />
+        }
+    </div>
+}

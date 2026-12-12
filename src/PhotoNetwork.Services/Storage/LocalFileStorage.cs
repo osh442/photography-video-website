@@ -24,6 +24,13 @@ public class LocalFileStorage : IFileStorage
         return relativePath.Replace('\\', '/');
     }
 
+    public Stream? OpenRead(string relativePath)
+    {
+        var fullPath = GetFullPath(relativePath);
+
+        return File.Exists(fullPath) ? File.OpenRead(fullPath) : null;
+    }
+
     public void Delete(string relativePath)
     {
         var fullPath = GetFullPath(relativePath);
