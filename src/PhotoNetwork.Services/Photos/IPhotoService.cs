@@ -6,9 +6,9 @@ namespace PhotoNetwork.Services.Photos;
 // По него се решава кои снимки може да вижда.
 public interface IPhotoService
 {
-    // Записва файла и снимката в базата. Връща Id на новата снимка.
-    // extension е вече проверено от ImageFileChecker (".jpg" или ".png").
-    Task<int> UploadAsync(string ownerId, UploadPhotoViewModel model, Stream content, string extension);
+    // Проверява файла и жанра и после качва снимката.
+    // При грешка връща UploadResult с текст за формата, без да записва нищо.
+    Task<UploadResult> UploadAsync(string ownerId, UploadPhotoViewModel model, string fileName, long length, Stream content);
 
     Task<IReadOnlyList<GenreViewModel>> GetGenresAsync();
 
@@ -21,6 +21,9 @@ public interface IPhotoService
     // Връща null, ако снимката я няма или гледащият няма право да я види.
     Task<PhotoDetailsViewModel?> GetDetailsAsync(int id, string? viewerId);
 
-    // Пътят до файла, със същата проверка за достъп.
-    Task<string?> GetFilePathAsync(int id, string? viewerId);
+    // Файлът на снимката, със същата проверка за достъп. Връща null, ако го няма.
+    Task<PhotoFile?> OpenFileAsync(int id, string? viewerId);
+
+    // Изтрива снимката и файла ѝ. Само собственикът може. Връща false, ако няма такава негова снимка.
+    Task<bool> DeleteAsync(int id, string ownerId);
 }

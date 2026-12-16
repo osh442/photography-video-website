@@ -5,20 +5,17 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Models.ViewModels.Photos;
 using PhotoNetwork.Services.Photos;
-using PhotoNetwork.Services.Storage;
 
 namespace PhotoNetwork.Web.Controllers;
 
 public class PhotosController : Controller
 {
     private readonly IPhotoService _photos;
-    private readonly IFileStorage _storage;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public PhotosController(IPhotoService photos, IFileStorage storage, UserManager<ApplicationUser> userManager)
+    public PhotosController(IPhotoService photos, UserManager<ApplicationUser> userManager)
     {
         _photos = photos;
-        _storage = storage;
         _userManager = userManager;
     }
 
@@ -43,19 +40,16 @@ public class PhotosController : Controller
     [HttpGet]
     public async Task<IActionResult> File(int id)
     {
-        var path = await _photos.GetFilePathAsync(id, _userManager.GetUserId(User));
-        var content = path == null ? null : _storage.OpenRead(path);
+        var photoFile = await _photos.OpenFileAsync(id, _userManager.GetUserId(User));
 
-        if (content == null)
+        if (photoFile == null)
         {
             return NotFound();
         }
 
-        var contentType = path!.EndsWith(".png") ? "image/png" : "image/jpeg";
-
         // "private" - браузърът може да я пази, но не и общи сървъри по пътя.
         Response.Headers.CacheControl = "private, max-age=86400";
-        return File(content, contentType);
+        return File(photoFile.Content, photoFile.ContentType);
     }
 
     [Authorize]
@@ -73,52 +67,53 @@ public class PhotosController : Controller
     [RequestFormLimits(MultipartBodyLengthLimit = 11 * 1024 * 1024)]
     public async Task<IActionResult> Upload(UploadPhotoViewModel model, IFormFile? file)
     {
-        var genres = await LoadGenresAsync();
-
-        if (model.GenreId != null && !genres.Any(g => g.Id == model.GenreId))
-        {
-            ModelState.AddModelError(nameof(model.GenreId), "Изберете жанр от списъка.");
-        }
-
-        if (file == null || file.Length == 0)
-        {
-            ModelState.AddModelError("file", "Изберете снимка.");
-        }
-        else if (file.Length > ImageFileChecker.MaxSizeInBytes)
-        {
-            ModelState.AddModelError("file", "Снимката трябва да е до 10 MB.");
-        }
-        else if (!ImageFileChecker.HasAllowedExtension(file.FileName))
-        {
-            ModelState.AddModelError("file", "Позволени са само .jpg, .jpeg и .png файлове.");
-        }
+        await LoadGenresAsync();
 
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        await using var content = file!.OpenReadStream();
-        var extension = ImageFileChecker.DetectExtension(content);
-
-        if (extension == null)
+        if (file == null)
         {
-            ModelState.AddModelError("file", "Файлът не е истинска JPG или PNG снимка.");
+            ModelState.AddModelError("file", "Изберете снимка.");
             return View(model);
         }
 
+        await using var content = file.OpenReadStream();
         var userId = _userManager.GetUserId(User)!;
-        await _photos.UploadAsync(userId, model, content, extension);
+        var result = await _photos.UploadAsync(userId, model, file.FileName, file.Length, content);
+
+        if (!result.Succeeded)
+        {
+            ModelState.AddModelError(result.ErrorField!, result.ErrorMessage!);
+            return View(model);
+        }
 
         TempData["Message"] = "Снимката е качена.";
         return RedirectToAction("Details", "Profile");
     }
 
-    // Зарежда жанровете за падащото меню и ги връща за проверка.
-    private async Task<IReadOnlyList<GenreViewModel>> LoadGenresAsync()
+    // Изтрива снимката. Услугата проверява, че е на влезлия потребител.
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var deleted = await _photos.DeleteAsync(id, _userManager.GetUserId(User)!);
+
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        TempData["Message"] = "Снимката е изтрита.";
+        return RedirectToAction("Details", "Profile");
+    }
+
+    // Зарежда жанровете за падащото меню.
+    private async Task LoadGenresAsync()
     {
         var genres = await _photos.GetGenresAsync();
         ViewBag.Genres = new SelectList(genres, nameof(GenreViewModel.Id), nameof(GenreViewModel.Name));
-        return genres;
     }
 }

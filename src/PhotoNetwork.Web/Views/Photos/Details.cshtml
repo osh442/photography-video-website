@@ -41,5 +41,13 @@
         {
             <p class="photo-description">@Model.Description</p>
         }
+
+        @if (Model.IsOwner)
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Да изтрия ли тази снимка?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Изтрий снимката</button>
+            </form>
+        }
     </aside>
 </div>

@@ -3,6 +3,7 @@ using PhotoNetwork.Data;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Data.Enums;
 using PhotoNetwork.Models.ViewModels.Photos;
+using PhotoNetwork.Services.Common;
 using PhotoNetwork.Services.Storage;
 
 namespace PhotoNetwork.Services.Photos;
@@ -20,7 +21,8 @@ public class PhotoService : IPhotoService
         _storage = storage;
     }
 
-    public async Task<int> UploadAsync(string ownerId, UploadPhotoViewModel model, Stream content, string extension)
+    // Записва файла и снимката в базата. extension е вече проверено от ImageFileChecker.
+    private async Task<int> SavePhotoAsync(string ownerId, UploadPhotoViewModel model, Stream content, string extension)
     {
         var filePath = await _storage.SaveAsync(content, extension, PhotosFolder);
 
@@ -50,6 +52,39 @@ public class PhotoService : IPhotoService
         }
 
         return photo.Id;
+    }
+
+    public async Task<UploadResult> UploadAsync(string ownerId, UploadPhotoViewModel model, string fileName, long length, Stream content)
+    {
+        if (model.GenreId != null && !await _db.Genres.AnyAsync(g => g.Id == model.GenreId))
+        {
+            return UploadResult.Failure(nameof(model.GenreId), "Изберете жанр от списъка.");
+        }
+
+        if (length == 0)
+        {
+            return UploadResult.Failure("file", "Изберете снимка.");
+        }
+
+        if (length > ImageFileChecker.MaxSizeInBytes)
+        {
+            return UploadResult.Failure("file", "Снимката трябва да е до 10 MB.");
+        }
+
+        if (!ImageFileChecker.HasAllowedExtension(fileName))
+        {
+            return UploadResult.Failure("file", "Позволени са само .jpg, .jpeg и .png файлове.");
+        }
+
+        var extension = ImageFileChecker.DetectExtension(content);
+
+        if (extension == null)
+        {
+            return UploadResult.Failure("file", "Файлът не е истинска JPG или PNG снимка.");
+        }
+
+        var photoId = await SavePhotoAsync(ownerId, model, content, extension);
+        return UploadResult.Success(photoId);
     }
 
     public async Task<IReadOnlyList<GenreViewModel>> GetGenresAsync()
@@ -111,22 +146,50 @@ public class PhotoService : IPhotoService
             .FirstOrDefaultAsync();
     }
 
-    public async Task<string?> GetFilePathAsync(int id, string? viewerId)
+    public async Task<PhotoFile?> OpenFileAsync(int id, string? viewerId)
     {
-        return await VisiblePhotos(viewerId)
+        var path = await VisiblePhotos(viewerId)
             .Where(p => p.Id == id)
             .Select(p => p.FilePath)
             .FirstOrDefaultAsync();
+
+        var content = path == null ? null : _storage.OpenRead(path);
+
+        if (content == null)
+        {
+            return null;
+        }
+
+        return new PhotoFile
+        {
+            Content = content,
+            ContentType = path!.EndsWith(".png") ? "image/png" : "image/jpeg"
+        };
     }
 
-    // Единственото място с правилото кой какво вижда:
-    // - публичните снимки, които не са скрити от модератор, вижда всеки;
-    // - собственикът вижда всичките си снимки.
-    // "Само последователи" ще се добави тук в Етап 3, заедно със следването.
+    public async Task<bool> DeleteAsync(int id, string ownerId)
+    {
+        var photo = await _db.Photos.FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
+
+        if (photo == null)
+        {
+            return false;
+        }
+
+        // Сигналите към снимката не се трият каскадно в базата, затова ги махаме тук.
+        var reports = _db.Reports.Where(r => r.PhotoId == id);
+        _db.Reports.RemoveRange(reports);
+
+        _db.Photos.Remove(photo);
+        await _db.SaveChangesAsync();
+
+        // Файлът се трие след базата: ако записът пропадне, снимката остава цяла.
+        _storage.Delete(photo.FilePath);
+        return true;
+    }
+
     private IQueryable<Photo> VisiblePhotos(string? viewerId)
     {
-        return _db.Photos.Where(p =>
-            (p.Visibility == Visibility.Public && !p.IsHidden && !p.Owner.IsBlocked)
-            || (viewerId != null && p.OwnerId == viewerId));
+        return VisibleContent.Photos(_db, viewerId);
     }
 }
