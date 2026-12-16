@@ -28,6 +28,27 @@ else if (Model.IsOwner)
     <p class="profile-bio text-secondary">Добави няколко думи за себе си, за да те опознаят другите.</p>
 }
 
+<div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+    <h2 class="h5 mb-0">Албуми</h2>
+    @if (Model.IsOwner)
+    {
+        <a class="btn btn-outline-light btn-sm" asp-controller="Albums" asp-action="Create">Нов албум</a>
+    }
+</div>
+@if (Model.Albums.Count == 0)
+{
+    <div class="empty-state">Още няма албуми.</div>
+}
+else
+{
+    <div class="photo-grid">
+        @foreach (var album in Model.Albums)
+        {
+            <partial name="/Views/Albums/_AlbumCard.cshtml" model="album" />
+        }
+    </div>
+}
+
 <h2 class="h5 mt-5 mb-3">Снимки</h2>
 @if (Model.Photos.Count == 0)
 {

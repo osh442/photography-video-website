@@ -1,0 +1,24 @@
+@using PhotoNetwork.Data.Enums
+@model AlbumCardViewModel
+
+@* Един албум в профила. Корицата е първата видима снимка. *@
+<figure class="photo-card">
+    <a asp-controller="Albums" asp-action="Details" asp-route-id="@Model.Id">
+        @if (Model.CoverPhotoId != null)
+        {
+            <img src="@Url.Action("File", "Photos", new { id = Model.CoverPhotoId })" alt="@Model.Title" loading="lazy" />
+        }
+        else
+        {
+            <div class="empty-state mb-0">Няма снимки</div>
+        }
+    </a>
+    <figcaption>
+        <a class="photo-title" asp-controller="Albums" asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a>
+        <span class="photo-author">@Model.PhotoCount снимки</span>
+        @if (Model.Visibility != Visibility.Public)
+        {
+            <span class="badge-private">@(Model.Visibility == Visibility.Private ? "Само аз" : "Само последователи")</span>
+        }
+    </figcaption>
+</figure>

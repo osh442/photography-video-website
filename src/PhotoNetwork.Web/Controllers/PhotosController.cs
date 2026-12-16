@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PhotoNetwork.Data.Entities;
+using PhotoNetwork.Models.ViewModels.Albums;
 using PhotoNetwork.Models.ViewModels.Photos;
+using PhotoNetwork.Services.Albums;
 using PhotoNetwork.Services.Photos;
 
 namespace PhotoNetwork.Web.Controllers;
@@ -11,11 +13,13 @@ namespace PhotoNetwork.Web.Controllers;
 public class PhotosController : Controller
 {
     private readonly IPhotoService _photos;
+    private readonly IAlbumService _albums;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public PhotosController(IPhotoService photos, UserManager<ApplicationUser> userManager)
+    public PhotosController(IPhotoService photos, IAlbumService albums, UserManager<ApplicationUser> userManager)
     {
         _photos = photos;
+        _albums = albums;
         _userManager = userManager;
     }
 
@@ -57,6 +61,7 @@ public class PhotosController : Controller
     public async Task<IActionResult> Upload()
     {
         await LoadGenresAsync();
+        await LoadAlbumsAsync();
         return View(new UploadPhotoViewModel());
     }
 
@@ -68,6 +73,7 @@ public class PhotosController : Controller
     public async Task<IActionResult> Upload(UploadPhotoViewModel model, IFormFile? file)
     {
         await LoadGenresAsync();
+        await LoadAlbumsAsync();
 
         if (!ModelState.IsValid)
         {
@@ -94,6 +100,44 @@ public class PhotosController : Controller
         return RedirectToAction("Details", "Profile");
     }
 
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var model = await _photos.GetForEditAsync(id, _userManager.GetUserId(User)!);
+
+        if (model == null)
+        {
+            return NotFound();
+        }
+
+        await LoadGenresAsync();
+        await LoadAlbumsAsync();
+        return View(model);
+    }
+
+    [Authorize]
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, EditPhotoViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            await LoadGenresAsync();
+            await LoadAlbumsAsync();
+            return View(model);
+        }
+
+        var updated = await _photos.UpdateAsync(id, _userManager.GetUserId(User)!, model);
+
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        TempData["Message"] = "Снимката е запазена.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
     // Изтрива снимката. Услугата проверява, че е на влезлия потребител.
     [Authorize]
     [HttpPost]
@@ -115,5 +159,12 @@ public class PhotosController : Controller
     {
         var genres = await _photos.GetGenresAsync();
         ViewBag.Genres = new SelectList(genres, nameof(GenreViewModel.Id), nameof(GenreViewModel.Name));
+    }
+
+    // Зарежда албумите на влезлия потребител за падащото меню.
+    private async Task LoadAlbumsAsync()
+    {
+        var albums = await _albums.GetOptionsAsync(_userManager.GetUserId(User)!);
+        ViewBag.Albums = new SelectList(albums, nameof(AlbumOptionViewModel.Id), nameof(AlbumOptionViewModel.Title));
     }
 }

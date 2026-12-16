@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Models.ViewModels.Profiles;
+using PhotoNetwork.Services.Albums;
 using PhotoNetwork.Services.Photos;
 using PhotoNetwork.Services.Profiles;
 
@@ -14,12 +15,14 @@ public class ProfileController : Controller
 {
     private readonly IProfileService _profiles;
     private readonly IPhotoService _photos;
+    private readonly IAlbumService _albums;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public ProfileController(IProfileService profiles, IPhotoService photos, UserManager<ApplicationUser> userManager)
+    public ProfileController(IProfileService profiles, IPhotoService photos, IAlbumService albums, UserManager<ApplicationUser> userManager)
     {
         _profiles = profiles;
         _photos = photos;
+        _albums = albums;
         _userManager = userManager;
     }
 
@@ -55,6 +58,7 @@ public class ProfileController : Controller
 
         model.IsOwner = id == currentUserId;
         model.Photos = await _photos.GetByOwnerAsync(id, currentUserId);
+        model.Albums = await _albums.GetByOwnerAsync(id, currentUserId);
         return View(model);
     }
 

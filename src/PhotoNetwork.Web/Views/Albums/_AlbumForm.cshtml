@@ -1,0 +1,19 @@
+@using PhotoNetwork.Data.Enums
+@model AlbumFormViewModel
+
+@* Общите полета за нов албум и за редакция на албум. *@
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+<div class="mb-4">
+    <label asp-for="Visibility" class="form-label"></label>
+    <select asp-for="Visibility" asp-items="Html.GetEnumSelectList<Visibility>()" class="form-select"></select>
+    <span asp-validation-for="Visibility" class="text-danger"></span>
+</div>

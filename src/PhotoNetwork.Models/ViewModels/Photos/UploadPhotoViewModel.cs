@@ -18,6 +18,9 @@ public class UploadPhotoViewModel
     [Display(Name = "Жанр")]
     public int? GenreId { get; set; }
 
+    [Display(Name = "Албум")]
+    public int? AlbumId { get; set; }
+
     [Display(Name = "Кой може да я вижда")]
     [EnumDataType(typeof(Visibility), ErrorMessage = "Изберете кой може да вижда снимката.")]
     public Visibility Visibility { get; set; } = Visibility.Public;

@@ -31,6 +31,7 @@ public class PhotoService : IPhotoService
             Title = model.Title.Trim(),
             Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim(),
             GenreId = model.GenreId,
+            AlbumId = model.AlbumId,
             Visibility = model.Visibility,
             OwnerId = ownerId,
             FilePath = filePath,
@@ -59,6 +60,12 @@ public class PhotoService : IPhotoService
         if (model.GenreId != null && !await _db.Genres.AnyAsync(g => g.Id == model.GenreId))
         {
             return UploadResult.Failure(nameof(model.GenreId), "Изберете жанр от списъка.");
+        }
+
+        // Снимка може да се добави само в собствен албум.
+        if (model.AlbumId != null && !await _db.Albums.AnyAsync(a => a.Id == model.AlbumId && a.OwnerId == ownerId))
+        {
+            return UploadResult.Failure(nameof(model.AlbumId), "Изберете албум от списъка.");
         }
 
         if (length == 0)
@@ -165,6 +172,50 @@ public class PhotoService : IPhotoService
             Content = content,
             ContentType = path!.EndsWith(".png") ? "image/png" : "image/jpeg"
         };
+    }
+
+    public async Task<EditPhotoViewModel?> GetForEditAsync(int id, string ownerId)
+    {
+        return await _db.Photos
+            .Where(p => p.Id == id && p.OwnerId == ownerId)
+            .Select(p => new EditPhotoViewModel
+            {
+                Title = p.Title,
+                Description = p.Description,
+                GenreId = p.GenreId,
+                AlbumId = p.AlbumId,
+                Visibility = p.Visibility
+            })
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> UpdateAsync(int id, string ownerId, EditPhotoViewModel model)
+    {
+        var photo = await _db.Photos.FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
+
+        if (photo == null)
+        {
+            return false;
+        }
+
+        if (model.GenreId != null && !await _db.Genres.AnyAsync(g => g.Id == model.GenreId))
+        {
+            return false;
+        }
+
+        if (model.AlbumId != null && !await _db.Albums.AnyAsync(a => a.Id == model.AlbumId && a.OwnerId == ownerId))
+        {
+            return false;
+        }
+
+        photo.Title = model.Title.Trim();
+        photo.Description = string.IsNullOrWhiteSpace(model.Description) ? null : model.Description.Trim();
+        photo.GenreId = model.GenreId;
+        photo.AlbumId = model.AlbumId;
+        photo.Visibility = model.Visibility;
+
+        await _db.SaveChangesAsync();
+        return true;
     }
 
     public async Task<bool> DeleteAsync(int id, string ownerId)

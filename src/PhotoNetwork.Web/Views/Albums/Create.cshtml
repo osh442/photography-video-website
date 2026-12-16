@@ -1,0 +1,25 @@
+@model AlbumFormViewModel
+@{
+    ViewData["Title"] = "Нов албум";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 paper">
+        <h1 class="h3 mb-3">Нов албум</h1>
+
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <partial name="_AlbumForm" model="Model" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Създай албума</button>
+                <a class="btn btn-outline-light" asp-controller="Profile" asp-action="Details">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

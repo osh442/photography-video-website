@@ -1,0 +1,54 @@
+@using PhotoNetwork.Data.Enums
+@model EditPhotoViewModel
+@{
+    ViewData["Title"] = "Редакция на снимка";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 paper">
+        <h1 class="h3 mb-3">Редакция на снимка</h1>
+
+        <form asp-action="Edit" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="AlbumId" class="form-label"></label>
+                <select asp-for="AlbumId" asp-items="ViewBag.Albums" class="form-select">
+                    <option value="">Без албум</option>
+                </select>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <label asp-for="GenreId" class="form-label"></label>
+                    <select asp-for="GenreId" asp-items="ViewBag.Genres" class="form-select">
+                        <option value="">Без жанр</option>
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Visibility" class="form-label"></label>
+                    <select asp-for="Visibility" asp-items="Html.GetEnumSelectList<Visibility>()" class="form-select"></select>
+                    <span asp-validation-for="Visibility" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Запази промените</button>
+                <a class="btn btn-outline-light" asp-action="Details" asp-route-id="@Context.Request.RouteValues["id"]">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

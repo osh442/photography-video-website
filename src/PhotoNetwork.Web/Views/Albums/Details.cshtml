@@ -1,0 +1,40 @@
+@model AlbumDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="page-head">
+    <h1>@Model.Title</h1>
+    <p>
+        От <a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.OwnerId">@Model.OwnerName</a>
+        · @Model.Photos.Count снимки
+    </p>
+    @if (!string.IsNullOrEmpty(Model.Description))
+    {
+        <p>@Model.Description</p>
+    }
+    @if (Model.IsOwner)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-light btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Редактирай</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Да изтрия ли албума? Снимките в него ще останат.');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Изтрий албума</button>
+            </form>
+        </div>
+    }
+</section>
+
+@if (Model.Photos.Count == 0)
+{
+    <div class="empty-state">В този албум още няма снимки.</div>
+}
+else
+{
+    <div class="photo-grid">
+        @foreach (var photo in Model.Photos)
+        {
+            <partial name="/Views/Photos/_PhotoCard.cshtml" model="photo" />
+        }
+    </div>
+}
