@@ -1,4 +1,5 @@
 using PhotoNetwork.Data.Enums;
+using PhotoNetwork.Models.ViewModels.Comments;
 
 namespace PhotoNetwork.Models.ViewModels.Photos;
 
@@ -21,4 +22,7 @@ public class PhotoDetailsViewModel
     public Visibility Visibility { get; set; }
 
     public bool IsOwner { get; set; }
+
+    // Попълват се от ICommentService.
+    public IReadOnlyList<CommentViewModel> Comments { get; set; } = new List<CommentViewModel>();
 }

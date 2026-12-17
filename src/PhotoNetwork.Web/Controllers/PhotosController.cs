@@ -6,6 +6,7 @@ using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Models.ViewModels.Albums;
 using PhotoNetwork.Models.ViewModels.Photos;
 using PhotoNetwork.Services.Albums;
+using PhotoNetwork.Services.Comments;
 using PhotoNetwork.Services.Photos;
 
 namespace PhotoNetwork.Web.Controllers;
@@ -14,12 +15,14 @@ public class PhotosController : Controller
 {
     private readonly IPhotoService _photos;
     private readonly IAlbumService _albums;
+    private readonly ICommentService _comments;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public PhotosController(IPhotoService photos, IAlbumService albums, UserManager<ApplicationUser> userManager)
+    public PhotosController(IPhotoService photos, IAlbumService albums, ICommentService comments, UserManager<ApplicationUser> userManager)
     {
         _photos = photos;
         _albums = albums;
+        _comments = comments;
         _userManager = userManager;
     }
 
@@ -33,11 +36,18 @@ public class PhotosController : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var model = await _photos.GetDetailsAsync(id, _userManager.GetUserId(User));
+        var viewerId = _userManager.GetUserId(User);
+        var model = await _photos.GetDetailsAsync(id, viewerId);
 
         // Една и съща грешка 404 и когато снимката я няма, и когато е чужда частна.
         // Така никой не може да разбере кои снимки съществуват.
-        return model == null ? NotFound() : View(model);
+        if (model == null)
+        {
+            return NotFound();
+        }
+
+        model.Comments = await _comments.GetByPhotoAsync(id, viewerId);
+        return View(model);
     }
 
     // Връща самия файл. Снимките са извън wwwroot, затова минават през тази проверка.

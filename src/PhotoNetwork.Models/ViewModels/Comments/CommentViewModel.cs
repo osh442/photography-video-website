@@ -1,0 +1,17 @@
+namespace PhotoNetwork.Models.ViewModels.Comments;
+
+public class CommentViewModel
+{
+    public int Id { get; set; }
+
+    public string Text { get; set; } = null!;
+
+    public DateTime CreatedOn { get; set; }
+
+    public string AuthorId { get; set; } = null!;
+
+    public string AuthorName { get; set; } = null!;
+
+    // Авторът на коментара и собственикът на снимката могат да го изтрият.
+    public bool CanDelete { get; set; }
+}

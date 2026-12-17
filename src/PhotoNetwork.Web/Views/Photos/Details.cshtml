@@ -42,9 +42,44 @@
             <p class="photo-description">@Model.Description</p>
         }
 
+        <section class="comments mt-4">
+            <h2 class="h6">Коментари (@Model.Comments.Count)</h2>
+
+            @foreach (var comment in Model.Comments)
+            {
+                <div class="comment mb-3">
+                    <a asp-controller="Profile" asp-action="Details" asp-route-id="@comment.AuthorId">@comment.AuthorName</a>
+                    <small class="text-secondary">@comment.CreatedOn.ToString("d.MM.yyyy HH:mm")</small>
+                    <p class="mb-1">@comment.Text</p>
+                    @if (comment.CanDelete)
+                    {
+                        <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post">
+                            <button type="submit" class="btn btn-link btn-sm p-0 text-danger">Изтрий</button>
+                        </form>
+                    }
+                </div>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Comments" asp-action="Add" method="post">
+                    <input type="hidden" name="PhotoId" value="@Model.Id" />
+                    <textarea name="Text" class="form-control mb-2" rows="3" maxlength="1000"
+                              placeholder="Напиши коментар" required></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">Коментирай</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-secondary">
+                    <a asp-controller="Account" asp-action="Login">Влез</a>, за да коментираш.
+                </p>
+            }
+        </section>
+
         @if (Model.IsOwner)
         {
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 mt-4">
                 <a class="btn btn-outline-light btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Редактирай</a>
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
                       onsubmit="return confirm('Да изтрия ли тази снимка?');">
