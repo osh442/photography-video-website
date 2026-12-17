@@ -19,6 +19,13 @@ public class ProfileViewModel
     // Албумите, които гледащият има право да види. Попълват се от IAlbumService.
     public IReadOnlyList<AlbumCardViewModel> Albums { get; set; } = new List<AlbumCardViewModel>();
 
+    public int FollowersCount { get; set; }
+
+    public int FollowingCount { get; set; }
+
+    // Дали гледащият вече следва този автор. Показва Следвай или Спри да следваш.
+    public bool IsFollowedByViewer { get; set; }
+
     // Дали гледащият е собственикът. Показва бутона "Редактирай".
     public bool IsOwner { get; set; }
 }

@@ -118,6 +118,23 @@ public class PhotoService : IPhotoService
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<PhotoCardViewModel>> GetFeedAsync(string userId, int count)
+    {
+        return await VisiblePhotos(userId)
+            .Where(p => _db.Follows.Any(f => f.FollowerId == userId && f.FollowedId == p.OwnerId))
+            .OrderByDescending(p => p.UploadedOn)
+            .Take(count)
+            .Select(p => new PhotoCardViewModel
+            {
+                Id = p.Id,
+                Title = p.Title,
+                AuthorId = p.OwnerId,
+                AuthorName = p.Owner.Profile != null ? p.Owner.Profile.DisplayName : p.Owner.UserName!,
+                Visibility = p.Visibility
+            })
+            .ToListAsync();
+    }
+
     public async Task<IReadOnlyList<PhotoCardViewModel>> GetByOwnerAsync(string ownerId, string? viewerId)
     {
         return await VisiblePhotos(viewerId)

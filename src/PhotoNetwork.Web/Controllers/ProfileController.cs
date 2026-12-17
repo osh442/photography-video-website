@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Models.ViewModels.Profiles;
 using PhotoNetwork.Services.Albums;
+using PhotoNetwork.Services.Follows;
 using PhotoNetwork.Services.Photos;
 using PhotoNetwork.Services.Profiles;
 
@@ -16,13 +17,15 @@ public class ProfileController : Controller
     private readonly IProfileService _profiles;
     private readonly IPhotoService _photos;
     private readonly IAlbumService _albums;
+    private readonly IFollowService _follows;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public ProfileController(IProfileService profiles, IPhotoService photos, IAlbumService albums, UserManager<ApplicationUser> userManager)
+    public ProfileController(IProfileService profiles, IPhotoService photos, IAlbumService albums, IFollowService follows, UserManager<ApplicationUser> userManager)
     {
         _profiles = profiles;
         _photos = photos;
         _albums = albums;
+        _follows = follows;
         _userManager = userManager;
     }
 
@@ -59,6 +62,9 @@ public class ProfileController : Controller
         model.IsOwner = id == currentUserId;
         model.Photos = await _photos.GetByOwnerAsync(id, currentUserId);
         model.Albums = await _albums.GetByOwnerAsync(id, currentUserId);
+        model.FollowersCount = await _follows.CountFollowersAsync(id);
+        model.FollowingCount = await _follows.CountFollowingAsync(id);
+        model.IsFollowedByViewer = await _follows.IsFollowingAsync(currentUserId, id);
         return View(model);
     }
 

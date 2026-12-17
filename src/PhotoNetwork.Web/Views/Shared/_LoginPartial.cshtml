@@ -2,6 +2,9 @@
     @if (User.Identity?.IsAuthenticated == true)
     {
         <li class="nav-item">
+            <a class="nav-link" asp-controller="Feed" asp-action="Index">Лента</a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link" asp-controller="Photos" asp-action="Upload">Качи снимка</a>
         </li>
         <li class="nav-item">

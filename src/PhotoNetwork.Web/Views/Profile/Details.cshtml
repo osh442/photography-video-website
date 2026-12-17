@@ -11,11 +11,27 @@
     <div class="profile-name">
         <h1>@Model.DisplayName</h1>
         <p>Член от @memberSince · @Model.Photos.Count снимки</p>
+        <p>@Model.FollowersCount последователи · следва @Model.FollowingCount</p>
     </div>
 
     @if (Model.IsOwner)
     {
         <a class="btn btn-outline-light" asp-action="Edit">Редактирай профила</a>
+    }
+    else if (User.Identity?.IsAuthenticated == true)
+    {
+        if (Model.IsFollowedByViewer)
+        {
+            <form asp-controller="Follows" asp-action="Unfollow" asp-route-id="@Model.UserId" method="post">
+                <button type="submit" class="btn btn-outline-light">Спри да следваш</button>
+            </form>
+        }
+        else
+        {
+            <form asp-controller="Follows" asp-action="Follow" asp-route-id="@Model.UserId" method="post">
+                <button type="submit" class="btn btn-primary">Следвай</button>
+            </form>
+        }
     }
 </section>
 

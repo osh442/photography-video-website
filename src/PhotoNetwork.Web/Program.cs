@@ -5,6 +5,7 @@ using PhotoNetwork.Data;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Data.Seeding;
 using PhotoNetwork.Services.Albums;
+using PhotoNetwork.Services.Follows;
 using PhotoNetwork.Services.Photos;
 using PhotoNetwork.Services.Profiles;
 using PhotoNetwork.Services.Storage;
@@ -47,6 +48,7 @@ builder.Services.AddSingleton<IFileStorage>(
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IPhotoService, PhotoService>();
 builder.Services.AddScoped<IAlbumService, AlbumService>();
+builder.Services.AddScoped<IFollowService, FollowService>();
 
 // Всяка POST заявка се проверява за anti-forgery token (защита от CSRF).
 builder.Services.AddControllersWithViews(options =>

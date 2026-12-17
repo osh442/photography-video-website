@@ -15,6 +15,10 @@ public interface IPhotoService
     // Последните публични снимки, най-новите първи.
     Task<IReadOnlyList<PhotoCardViewModel>> GetPublicAsync(int count);
 
+    // Лентата: последните снимки на хората, които потребителят следва, най-новите първи.
+    // Показват се само снимките, които той има право да види.
+    Task<IReadOnlyList<PhotoCardViewModel>> GetFeedAsync(string userId, int count);
+
     // Снимките на един автор, които гледащият има право да види.
     Task<IReadOnlyList<PhotoCardViewModel>> GetByOwnerAsync(string ownerId, string? viewerId);
 
