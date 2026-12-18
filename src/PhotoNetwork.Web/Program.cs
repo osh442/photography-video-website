@@ -9,6 +9,7 @@ using PhotoNetwork.Services.Comments;
 using PhotoNetwork.Services.Follows;
 using PhotoNetwork.Services.Photos;
 using PhotoNetwork.Services.Profiles;
+using PhotoNetwork.Services.Seeding;
 using PhotoNetwork.Services.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -74,10 +75,19 @@ using (var scope = app.Services.CreateScope())
 
     await services.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
 
+    var demoPassword = app.Configuration["Seed:DemoPassword"];
+
     await DbSeeder.SeedAsync(
         services.GetRequiredService<RoleManager<IdentityRole>>(),
         services.GetRequiredService<UserManager<ApplicationUser>>(),
-        app.Configuration["Seed:DemoPassword"]);
+        demoPassword);
+
+    if (!string.IsNullOrWhiteSpace(demoPassword))
+    {
+        await DemoContentSeeder.SeedAsync(
+            services.GetRequiredService<ApplicationDbContext>(),
+            services.GetRequiredService<IFileStorage>());
+    }
 }
 
 if (!app.Environment.IsDevelopment())
