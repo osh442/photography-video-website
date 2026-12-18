@@ -235,11 +235,11 @@ public class PhotoService : IPhotoService
         return true;
     }
 
-    public async Task<bool> DeleteAsync(int id, string ownerId)
+    public async Task<bool> DeleteAsync(int id, string userId, bool isModerator)
     {
-        var photo = await _db.Photos.FirstOrDefaultAsync(p => p.Id == id && p.OwnerId == ownerId);
+        var photo = await _db.Photos.FirstOrDefaultAsync(p => p.Id == id);
 
-        if (photo == null)
+        if (photo == null || !AccessRules.CanDeletePhoto(userId, photo.OwnerId, isModerator))
         {
             return false;
         }

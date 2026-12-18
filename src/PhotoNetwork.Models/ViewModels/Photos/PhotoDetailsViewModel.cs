@@ -23,6 +23,8 @@ public class PhotoDetailsViewModel
 
     public bool IsOwner { get; set; }
 
+    public bool IsModerator { get; set; }
+
     // Попълват се от ICommentService.
     public IReadOnlyList<CommentViewModel> Comments { get; set; } = new List<CommentViewModel>();
 }

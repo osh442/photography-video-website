@@ -42,8 +42,17 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Снимките се пазят извън wwwroot, за да не се достъпват директно по URL.
-builder.Services.AddSingleton<IFileStorage>(
-    new LocalFileStorage(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads")));
+var storageProvider = builder.Configuration["FileStorage:Provider"] ?? "Local";
+
+if (storageProvider == "Memory")
+{
+    builder.Services.AddSingleton<IFileStorage, InMemoryFileStorage>();
+}
+else
+{
+    builder.Services.AddSingleton<IFileStorage>(
+        new LocalFileStorage(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads")));
+}
 
 // Услугите с бизнес логиката. Scoped - по една на заявка, като DbContext.
 builder.Services.AddScoped<IProfileService, ProfileService>();

@@ -12,6 +12,6 @@ public class CommentViewModel
 
     public string AuthorName { get; set; } = null!;
 
-    // Авторът на коментара и собственикът на снимката могат да го изтрият.
+    // Авторът на коментара и модератор или администратор могат да го изтрият.
     public bool CanDelete { get; set; }
 }

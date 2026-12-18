@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Models.ViewModels.Comments;
 using PhotoNetwork.Services.Comments;
+using PhotoNetwork.Services.Common;
 
 namespace PhotoNetwork.Web.Controllers;
 
@@ -41,7 +42,7 @@ public class CommentsController : Controller
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {
-        var photoId = await _comments.DeleteAsync(id, _userManager.GetUserId(User)!);
+        var photoId = await _comments.DeleteAsync(id, _userManager.GetUserId(User)!, AccessRules.IsModerator(User));
 
         if (photoId == null)
         {

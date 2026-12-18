@@ -6,6 +6,7 @@ using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Models.ViewModels.Albums;
 using PhotoNetwork.Models.ViewModels.Photos;
 using PhotoNetwork.Services.Albums;
+using PhotoNetwork.Services.Common;
 using PhotoNetwork.Services.Comments;
 using PhotoNetwork.Services.Photos;
 
@@ -46,7 +47,9 @@ public class PhotosController : Controller
             return NotFound();
         }
 
-        model.Comments = await _comments.GetByPhotoAsync(id, viewerId);
+        var isModerator = AccessRules.IsModerator(User);
+        model.IsModerator = isModerator;
+        model.Comments = await _comments.GetByPhotoAsync(id, viewerId, isModerator);
         return View(model);
     }
 
@@ -153,7 +156,7 @@ public class PhotosController : Controller
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _photos.DeleteAsync(id, _userManager.GetUserId(User)!);
+        var deleted = await _photos.DeleteAsync(id, _userManager.GetUserId(User)!, AccessRules.IsModerator(User));
 
         if (!deleted)
         {

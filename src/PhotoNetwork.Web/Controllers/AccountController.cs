@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using PhotoNetwork.Data.Constants;
 using PhotoNetwork.Data.Entities;
 using PhotoNetwork.Models.ViewModels.Account;
+using PhotoNetwork.Services.Common;
 
 namespace PhotoNetwork.Web.Controllers;
 
@@ -97,6 +98,15 @@ public class AccountController : Controller
         {
             // Не казваме кое е грешно, за да не се разбира кои имейли са регистрирани.
             ModelState.AddModelError(string.Empty, "Грешен имейл или парола.");
+            return View(model);
+        }
+
+        var user = await _userManager.FindByEmailAsync(model.Email);
+
+        if (user != null && !AccessRules.CanSignIn(user))
+        {
+            await _signInManager.SignOutAsync();
+            ModelState.AddModelError(string.Empty, "Акаунтът е блокиран. Свържете се с администрацията.");
             return View(model);
         }
 

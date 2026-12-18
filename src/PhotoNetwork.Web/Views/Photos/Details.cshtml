@@ -77,10 +77,13 @@
             }
         </section>
 
-        @if (Model.IsOwner)
+        @if (Model.IsOwner || Model.IsModerator)
         {
             <div class="d-flex gap-2 mt-4">
-                <a class="btn btn-outline-light btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Редактирай</a>
+                @if (Model.IsOwner)
+                {
+                    <a class="btn btn-outline-light btn-sm" asp-action="Edit" asp-route-id="@Model.Id">Редактирай</a>
+                }
                 <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
                       onsubmit="return confirm('Да изтрия ли тази снимка?');">
                     <button type="submit" class="btn btn-outline-danger btn-sm">Изтрий снимката</button>

@@ -9,9 +9,9 @@ public interface ICommentService
 
     // Коментарите под снимка, най-старите първи. viewerId е null за гост.
     // Ако гледащият няма право да види снимката, списъкът е празен.
-    Task<IReadOnlyList<CommentViewModel>> GetByPhotoAsync(int photoId, string? viewerId);
+    Task<IReadOnlyList<CommentViewModel>> GetByPhotoAsync(int photoId, string? viewerId, bool viewerIsModerator);
 
-    // Изтрива коментара. Може авторът му или собственикът на снимката.
+    // Изтрива коментара. Може авторът му или модератор/администратор.
     // Връща id на снимката, за да се върнем на нея, или null, ако няма право или го няма.
-    Task<int?> DeleteAsync(int commentId, string userId);
+    Task<int?> DeleteAsync(int commentId, string userId, bool isModerator);
 }

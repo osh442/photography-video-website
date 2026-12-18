@@ -35,6 +35,7 @@ public interface IPhotoService
     // или избраният жанр или албум не съществува (албумът трябва да е негов).
     Task<bool> UpdateAsync(int id, string ownerId, EditPhotoViewModel model);
 
-    // Изтрива снимката и файла ѝ. Само собственикът може. Връща false, ако няма такава негова снимка.
-    Task<bool> DeleteAsync(int id, string ownerId);
+    // Изтрива снимката и файла ѝ. Може собственикът или модератор/администратор.
+    // Връща false, ако снимката я няма или потребителят няма право.
+    Task<bool> DeleteAsync(int id, string userId, bool isModerator);
 }

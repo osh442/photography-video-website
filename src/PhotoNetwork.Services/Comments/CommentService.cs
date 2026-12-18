@@ -36,7 +36,7 @@ public class CommentService : ICommentService
         return true;
     }
 
-    public async Task<IReadOnlyList<CommentViewModel>> GetByPhotoAsync(int photoId, string? viewerId)
+    public async Task<IReadOnlyList<CommentViewModel>> GetByPhotoAsync(int photoId, string? viewerId, bool viewerIsModerator)
     {
         var photoOwnerId = await VisibleContent.Photos(_db, viewerId)
             .Where(p => p.Id == photoId)
@@ -58,18 +58,16 @@ public class CommentService : ICommentService
                 CreatedOn = c.CreatedOn,
                 AuthorId = c.AuthorId,
                 AuthorName = c.Author.Profile != null ? c.Author.Profile.DisplayName : c.Author.UserName!,
-                CanDelete = viewerId != null && (c.AuthorId == viewerId || photoOwnerId == viewerId)
+                CanDelete = viewerId != null && (c.AuthorId == viewerId || viewerIsModerator)
             })
             .ToListAsync();
     }
 
-    public async Task<int?> DeleteAsync(int commentId, string userId)
+    public async Task<int?> DeleteAsync(int commentId, string userId, bool isModerator)
     {
-        var comment = await _db.Comments
-            .Include(c => c.Photo)
-            .FirstOrDefaultAsync(c => c.Id == commentId);
+        var comment = await _db.Comments.FirstOrDefaultAsync(c => c.Id == commentId);
 
-        if (comment == null || (comment.AuthorId != userId && comment.Photo.OwnerId != userId))
+        if (comment == null || !AccessRules.CanDeleteComment(userId, comment.AuthorId, isModerator))
         {
             return null;
         }
