@@ -1,14 +1,6 @@
-﻿@model ErrorViewModel
 @{
     ViewData["Title"] = "Грешка";
 }
 
-<h1 class="h3">Възникна грешка</h1>
-<p>Съжаляваме, нещо се обърка. Опитай отново по-късно.</p>
-
-@if (Model.ShowRequestId)
-{
-    <p class="text-secondary small">Код на грешката: <code>@Model.RequestId</code></p>
-}
-
-<a class="btn btn-outline-light btn-sm" asp-controller="Home" asp-action="Index">Към началната страница</a>
+<h1>@ViewData["Code"]</h1>
+<p>Възникна грешка.</p>

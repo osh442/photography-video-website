@@ -1,6 +1,4 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using PhotoNetwork.Models.ViewModels;
 using PhotoNetwork.Services.Photos;
 
 namespace PhotoNetwork.Web.Controllers;
@@ -28,7 +26,8 @@ public class HomeController : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        ViewData["Code"] = StatusCodes.Status500InternalServerError;
+        return View();
     }
 
     // Страницата за останалите грешки със статус код (напр. 404), когато няма съдържание.
@@ -42,6 +41,7 @@ public class HomeController : Controller
             return View("NotFound");
         }
 
-        return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        ViewData["Code"] = code;
+        return View("Error");
     }
 }
