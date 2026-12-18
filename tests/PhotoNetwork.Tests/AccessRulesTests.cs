@@ -72,6 +72,18 @@ public class AccessRulesTests
     }
 
     [Fact]
+    public void CanEditComment_Author_ReturnsTrue()
+    {
+        Assert.True(AccessRules.CanEditComment("user-1", "user-1"));
+    }
+
+    [Fact]
+    public void CanEditComment_Moderator_ReturnsFalse()
+    {
+        Assert.False(AccessRules.CanEditComment("mod-1", "user-1"));
+    }
+
+    [Fact]
     public void CanDeletePhoto_Owner_ReturnsTrue()
     {
         Assert.True(AccessRules.CanDeletePhoto("user-1", "user-1", isModerator: false));

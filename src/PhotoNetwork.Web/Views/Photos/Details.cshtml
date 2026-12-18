@@ -51,6 +51,18 @@
                     <a asp-controller="Profile" asp-action="Details" asp-route-id="@comment.AuthorId">@comment.AuthorName</a>
                     <small class="text-secondary">@comment.CreatedOn.ToString("d.MM.yyyy HH:mm")</small>
                     <p class="mb-1">@comment.Text</p>
+                    @if (comment.CanEdit)
+                    {
+                        <details class="mb-1">
+                            <summary class="small text-secondary">Редактирай</summary>
+                            <form asp-controller="Comments" asp-action="Edit" method="post" class="mt-2">
+                                <input type="hidden" name="Id" value="@comment.Id" />
+                                <input type="hidden" name="PhotoId" value="@Model.Id" />
+                                <textarea name="Text" class="form-control mb-2" rows="2" maxlength="1000" required>@comment.Text</textarea>
+                                <button type="submit" class="btn btn-primary btn-sm">Запази</button>
+                            </form>
+                        </details>
+                    }
                     @if (comment.CanDelete)
                     {
                         <form asp-controller="Comments" asp-action="Delete" asp-route-id="@comment.Id" method="post">

@@ -14,4 +14,7 @@ public class CommentViewModel
 
     // Авторът на коментара и модератор или администратор могат да го изтрият.
     public bool CanDelete { get; set; }
+
+    // Само авторът може да редактира коментара си.
+    public bool CanEdit { get; set; }
 }

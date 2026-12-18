@@ -58,9 +58,25 @@ public class CommentService : ICommentService
                 CreatedOn = c.CreatedOn,
                 AuthorId = c.AuthorId,
                 AuthorName = c.Author.Profile != null ? c.Author.Profile.DisplayName : c.Author.UserName!,
-                CanDelete = viewerId != null && (c.AuthorId == viewerId || viewerIsModerator)
+                CanDelete = viewerId != null && (c.AuthorId == viewerId || viewerIsModerator),
+                CanEdit = viewerId != null && c.AuthorId == viewerId
             })
             .ToListAsync();
+    }
+
+    public async Task<int?> EditAsync(int commentId, string userId, string text)
+    {
+        var comment = await _db.Comments.FirstOrDefaultAsync(c => c.Id == commentId);
+
+        if (comment == null || !AccessRules.CanEditComment(userId, comment.AuthorId))
+        {
+            return null;
+        }
+
+        comment.Text = text.Trim();
+        await _db.SaveChangesAsync();
+
+        return comment.PhotoId;
     }
 
     public async Task<int?> DeleteAsync(int commentId, string userId, bool isModerator)

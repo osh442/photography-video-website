@@ -21,6 +21,11 @@ public static class AccessRules
         return isModerator || userId == authorId;
     }
 
+    public static bool CanEditComment(string userId, string authorId)
+    {
+        return userId == authorId;
+    }
+
     public static bool CanDeletePhoto(string userId, string ownerId, bool isModerator)
     {
         return isModerator || userId == ownerId;
